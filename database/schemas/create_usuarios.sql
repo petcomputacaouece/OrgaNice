@@ -1,0 +1,9 @@
+CREATE TABLE usuarios (
+	id serial PRIMARY KEY,
+	nome VARCHAR(100) NOT NULL,
+	email VARCHAR(150) NOT NULL UNIQUE,
+	handle VARCHAR(150) NOT NULL UNIQUE,
+	senha_hash VARCHAR(255) NOT NULL,
+	entrou_em TIMESTAMP DEFAULT NOW()
+);
+

@@ -1,5 +1,5 @@
 import React from "react";
-import { TaskCard, Typography } from "../../ui";
+import { TaskCard, Typography } from "..";
 
 const priorities = ["Alta", "Media", "Baixa"];
 

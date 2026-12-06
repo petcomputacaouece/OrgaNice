@@ -8,11 +8,16 @@ import { Tarefas } from './pages/Tarefas';
 import Membros from './pages/Membros';
 import Ranking from './pages/Ranking';
 import { CaixaEntrada } from './pages/CaixaEntrada';
+import { Calendario } from './pages/Calendario';
+import { Registro } from './pages/Registro';
+import { Login } from './pages/Login';
 
 function App() {
   return (
     <HashRouter>
       <Routes>
+        <Route path="login" element={<Login />} />
+        <Route path="registro" element={<Registro />} />
         <Route path="/" element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="perfil" element={<Perfil />} />
@@ -22,7 +27,7 @@ function App() {
           <Route path="ranking" element={<Ranking />} />
           <Route path="tarefas" element={<Tarefas />} />
           <Route path="caixaEntrada" element={<CaixaEntrada />} />
-          <Route path="calendário" element={<Calendario />} />
+          <Route path="calendario" element={<Calendario />} />
         </Route>
       </Routes>
     </HashRouter>
