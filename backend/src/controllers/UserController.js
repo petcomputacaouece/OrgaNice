@@ -17,7 +17,7 @@ class UserController {
 
   static criarUsuarios = async (req, res) => {
 
-    const { nome, email, handle, senha } = req.body ?? {};
+    const { nome, email, handle, senha, codigo_grupo } = req.body ?? {};
 
     if (!nome || !email || !handle || !senha) {
       return res
@@ -31,21 +31,51 @@ class UserController {
         .json({ erro: "A senha deve ter pelo menos 6 caracteres" });
     }
 
+    const client = await pool.connect();
     try {
+      await client.query("BEGIN");
+      let grupo = null;
+      if (codigo_grupo && codigo_grupo.trim()) {
+        const resultadoGrupo = await client.query(
+          "SELECT id, nome FROM grupos WHERE codigo = $1",
+          [codigo_grupo.trim().toUpperCase()]
+        );
+
+        if (resultadoGrupo.rows.length === 0) {
+          await client.query("ROLLBACK");
+          return res.status(404).json({ erro: "Código de grupo inválido" });
+        }
+        grupo = resultadoGrupo.rows[0];
+      }
+
       const senhaHash = await bcrypt.hash(senha, 10)
       const resultado = await pool.query(
         `INSERT INTO usuarios (nome, email, handle, senha_hash) VALUES ($1, $2, $3, $4) RETURNING id, nome, email, handle, entrou_em`,
         [nome.trim(), email.trim().toLowerCase(), handle.trim().toLowerCase(), senhaHash]
       )
 
-      res.status(201).json(resultado.rows[0]);
+      const usuario = resultado.rows[0];
+
+      if (grupo) {
+        await client.query(
+          `INSERT INTO grupo_membros (grupo_id, usuario_id, papel)
+         VALUES ($1, $2, 'membro')`,
+          [grupo.id, usuario.id]
+        );
+      }
+
+      await client.query("COMMIT");
     } catch (err) {
+      await client.query("ROLLBACK");
+
       if (err.code === "23505") {
         const campo = err.constraint?.includes("handle") ? "handle" : "e-mail";
         return res.status(409).json({ erro: `Esse ${campo} já está em uso` });
       }
       console.error(err);
       res.status(500).json({ erro: "Erro ao criar usuário" });
+    } finally {
+      client.release();
     }
 
 

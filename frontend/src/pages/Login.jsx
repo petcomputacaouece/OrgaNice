@@ -20,7 +20,7 @@ export function Login() {
         try {
             const usuario = await loginUsuario(form);
             localStorage.setItem("usuario", JSON.stringify(usuario));
-            navigate("/");
+            navigate("/home");
         } catch (err) {
             setErro(err.message);
         } finally {
@@ -57,7 +57,7 @@ export function Login() {
                     <h1 className="text-3xl font-semibold text-black">OrgaNice</h1>
                 </div>
                 <Link to="/registro">
-                    <Button textButton="Fazer Login" className="px-4 h-10" />
+                    <Button textButton="Criar conta" className="px-4 h-10" />
                 </Link>
             </header>
 

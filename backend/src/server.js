@@ -3,6 +3,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import pool from "./db.js";
 import usuariosRoutes from "./routes/usuariosRotas.js";
+import gruposRoutes from "./routes/gruposRotas.js";
 
 dotenv.config();
 
@@ -12,6 +13,7 @@ app.use(cors({ origin: "http://localhost:5173" }));
 app.use(express.json());
 
 app.use("/api/usuarios", usuariosRoutes);
+app.use("/api/grupos", gruposRoutes);
 
 pool
   .query("SELECT NOW()")

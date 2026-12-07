@@ -1,10 +1,26 @@
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000/api";
 
-export async function registrarUsuario({ nome, email, handle, senha }) {
+export async function registrarUsuario({ nome, email, handle, senha, codigoGrupo }) {
   const res = await fetch(`${API_URL}/usuarios/criarUsuarios`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ nome, email, handle, senha }),
+    body: JSON.stringify({ nome, email, handle, senha, codigo_grupo: codigoGrupo }),
+  });
+
+  const dados = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    throw new Error(dados.erro || "Erro ao registrar");
+  }
+
+  return dados;
+}
+
+export async function registrarGrupo({ nome, usuario_id }) {
+  const res = await fetch(`${API_URL}/grupos/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nome, usuario_id }),
   });
 
   const dados = await res.json().catch(() => ({}));

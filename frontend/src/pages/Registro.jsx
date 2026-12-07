@@ -15,6 +15,7 @@ export function Registro() {
         handle: "",
         senha: "",
         confirmarSenha: "",
+        codigoGrupo: ""
     });
     const [erro, setErro] = useState("");
     const [carregando, setCarregando] = useState(false);
@@ -34,8 +35,8 @@ export function Registro() {
 
         setCarregando(true);
         try {
-            const { nome, email, handle, senha } = form;
-            await registrarUsuario({ nome, email, handle, senha });
+            const { nome, email, handle, senha, codigoGrupo } = form;
+            await registrarUsuario({ nome, email, handle, senha, codigoGrupo });
             navigate("/login");
         } catch (err) {
             setErro(err.message);
@@ -107,6 +108,12 @@ export function Registro() {
                             <label htmlFor="confirmarSenha" className={labelClass}>Confirmar senha:</label>
                             <input id="confirmarSenha" name="confirmarSenha" type="password" required
                                 value={form.confirmarSenha} onChange={handleChange} className={inputClass} />
+                        </div>
+
+                        <div className="flex flex-col text-left">
+                            <label htmlFor="codigoGrupo" className={labelClass}>Código do Grupo: </label>
+                            <input id="codigoGrupo" name="codigoGrupo" type="text" required
+                                value={form.codigoGrupo} onChange={handleChange} className={inputClass} />
                         </div>
 
                         {erro && <p className="text-sm text-red-600">{erro}</p>}

@@ -11,15 +11,17 @@ import { CaixaEntrada } from './pages/CaixaEntrada';
 import { Calendario } from './pages/Calendario';
 import { Registro } from './pages/Registro';
 import { Login } from './pages/Login';
+import { Grupos } from './pages/Grupos';
 
 function App() {
   return (
     <HashRouter>
       <Routes>
-        <Route path="login" element={<Login />} />
+        <Route index element={<Login />} />
         <Route path="registro" element={<Registro />} />
+        <Route path="grupos" element={<Grupos />} />
         <Route path="/" element={<Layout />}>
-          <Route index element={<Home />} />
+          <Route path='home' element={<Home />} />
           <Route path="perfil" element={<Perfil />} />
           <Route path="pontos" element={<Pontos />} />
           <Route path="modelo" element={<Modelo />} />
