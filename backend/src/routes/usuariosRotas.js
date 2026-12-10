@@ -9,7 +9,9 @@ const router = Router()
 router
     .get("/", UserController.mostrarUsuarios)
     .post("/criarUsuarios", UserController.criarUsuarios)
-    .post("/login", UserController.login);
+    .post("/login", UserController.login)
+    .get("/membros", UserController.listarMembrosComDetalhes)
+    .post("/vincular", UserController.vincularComissaoEAtividades);
 
 
 export default router;

@@ -115,6 +115,93 @@ class UserController {
     }
   };
 
+  static listarMembrosComDetalhes = async (req, res) => {
+    try {
+      const resultado = await pool.query(`
+        SELECT 
+          u.id,
+          u.nome AS name,
+          MAX(c.id) AS comissao_id,
+          COALESCE(MAX(c.nome), 'Sem comissão') AS commission,
+          COALESCE(ARRAY_AGG(DISTINCT a.id) FILTER (WHERE a.id IS NOT NULL), '{}') AS atividades_ids,
+          COALESCE(STRING_AGG(DISTINCT a.nome, ' / '), 'Nenhuma atividade') AS activities,
+          '100%' AS presence,
+          '0%' AS absence
+        FROM usuarios u
+        LEFT JOIN coordenacao_comissao cc ON cc.usuario_id = u.id
+        LEFT JOIN comissoes c ON c.id = cc.comissao_id
+        LEFT JOIN coordenacao_atividade ca ON ca.usuario_id = u.id
+        LEFT JOIN atividades a ON a.id = ca.atividade_id
+        GROUP BY u.id, u.nome
+        ORDER BY u.nome
+      `);
+
+      return res.status(200).json(resultado.rows);
+    } catch (err) {
+      console.error(err);
+      return res.status(500).json({ erro: "Erro ao listar membros" });
+    }
+  };
+
+  static vincularComissaoEAtividades = async (req, res) => {
+    const { usuario_id, comissao_id, atividades_ids } = req.body ?? {};
+
+    if (!usuario_id) {
+      return res.status(400).json({ erro: "usuario_id é obrigatório" });
+    }
+
+    const client = await pool.connect();
+
+    try {
+      await client.query("BEGIN");
+
+      if (comissao_id) {
+        await client.query(
+          `INSERT INTO coordenacao_comissao (comissao_id, usuario_id, papel)
+           VALUES ($1, $2, 'membro')
+           ON CONFLICT (usuario_id)
+           DO UPDATE SET comissao_id = EXCLUDED.comissao_id, entrou_em = NOW()`,
+          [comissao_id, usuario_id]
+        );
+      } else {
+        await client.query(
+          `DELETE FROM coordenacao_comissao WHERE usuario_id = $1`,
+          [usuario_id]
+        );
+      }
+
+      await client.query(
+        `DELETE FROM coordenacao_atividade WHERE usuario_id = $1`,
+        [usuario_id]
+      );
+
+      if (Array.isArray(atividades_ids) && atividades_ids.length > 0) {
+        for (const ativId of atividades_ids) {
+          await client.query(
+            `INSERT INTO coordenacao_atividade (atividade_id, usuario_id, papel)
+             VALUES ($1, $2, 'membro')
+             ON CONFLICT (atividade_id, usuario_id) DO NOTHING`,
+            [ativId, usuario_id]
+          );
+        }
+      }
+
+      await client.query("COMMIT");
+      return res.status(200).json({ mensagem: "Membro atualizado com sucesso!" });
+    } catch (err) {
+      await client.query("ROLLBACK");
+
+      if (err.code === "23503") {
+        return res.status(400).json({ erro: "Usuário, comissão ou atividade inválida" });
+      }
+
+      console.error(err);
+      return res.status(500).json({ erro: "Erro ao atualizar membro" });
+    } finally {
+      client.release();
+    }
+  };
+
 }
 
 export default UserController;

@@ -4,6 +4,8 @@ import dotenv from "dotenv";
 import pool from "./db.js";
 import usuariosRoutes from "./routes/usuariosRotas.js";
 import gruposRoutes from "./routes/gruposRotas.js";
+import comissoesRotas from "./routes/comissoesRotas.js";
+import atividadesRotas from "./routes/atividadesRotas.js";
 
 dotenv.config();
 
@@ -14,6 +16,8 @@ app.use(express.json());
 
 app.use("/api/usuarios", usuariosRoutes);
 app.use("/api/grupos", gruposRoutes);
+app.use("/api/comissoes", comissoesRotas);
+app.use("/api/atividades", atividadesRotas);
 
 pool
   .query("SELECT NOW()")
