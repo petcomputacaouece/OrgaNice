@@ -37,7 +37,7 @@ export function Registro() {
         try {
             const { nome, email, handle, senha, codigoGrupo } = form;
             await registrarUsuario({ nome, email, handle, senha, codigoGrupo });
-            navigate("/login");
+            navigate("/");
         } catch (err) {
             setErro(err.message);
         } finally {
@@ -69,7 +69,7 @@ export function Registro() {
                     <div className="w-9 h-9 rounded-full bg-gray-300" />
                     <h1 className="text-3xl font-semibold text-black">OrgaNice</h1>
                 </div>
-                <Link to="/login">
+                <Link to="/">
                     <Button textButton="Fazer Login" className="px-4 h-10" />
                 </Link>
             </header>

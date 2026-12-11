@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import Typography from "./Typography";
+import { PiRanking } from "react-icons/pi";
 
 const IconHome = (
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" className="w-6 h-6 text-black">
@@ -49,7 +50,7 @@ function Sidebar({ isOpen }) {
 
             <div className="flex flex-col gap-6 border-b-2 p-4 w-64">
 
-                <Link to="/" className="flex items-center gap-2 cursor-pointer hover:opacity-80">
+                <Link to="/home" className="flex items-center gap-2 cursor-pointer hover:opacity-80">
                     {IconHome}
                     <Typography as="p" variant="default">Home</Typography>
                 </Link>
@@ -79,12 +80,13 @@ function Sidebar({ isOpen }) {
 
                 <div className="flex items-center gap-2 cursor-pointer">
                     <Link to={"/ranking"} className="flex items-center gap-2 cursor-pointer">
+                        <PiRanking size={24} />
                         <Typography as="p" variant="default">Ranking</Typography>
                     </Link>
                 </div>
 
                 <div className="flex items-center gap-2 cursor-pointer">
-                    <Link to={"/calendário"} className="flex items-center gap-2 cursor-pointer">
+                    <Link to={"/calendario"} className="flex items-center gap-2 cursor-pointer">
                         {IconCalendar}
                         <Typography as="p" variant="default">Calendário</Typography>
                     </Link>
@@ -94,7 +96,7 @@ function Sidebar({ isOpen }) {
             <div className="flex flex-col gap-6 border-b-2 p-4 w-64">
                 <Link to={"/pontos"} className="flex items-center gap-2 cursor-pointer">
                     {IconMembers}
-                    <Typography as="p" variant="default">Pontuacao</Typography>
+                    <Typography as="p" variant="default">Pontuação</Typography>
                 </Link>
                 <Link to={"/modelo"} className="flex items-center gap-2 cursor-pointer">
                     {IconHome}

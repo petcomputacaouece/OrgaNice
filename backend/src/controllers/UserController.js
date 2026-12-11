@@ -65,6 +65,7 @@ class UserController {
       }
 
       await client.query("COMMIT");
+      return res.status(201).json({ usuario });
     } catch (err) {
       await client.query("ROLLBACK");
 
